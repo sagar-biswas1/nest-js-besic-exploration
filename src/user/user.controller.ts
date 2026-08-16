@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -25,8 +26,7 @@ export class UserController {
   }
   @Post()
   createUser(@Body() createUserDto: CreateUserDto): Promise<User> {
-    const newUser: User = {
-      id: createUserDto.id,
+    const newUser: Partial<User> = {
       name: createUserDto.name,
       email: createUserDto.email,
     };
@@ -35,7 +35,7 @@ export class UserController {
 
   @Patch(':id')
   updateUser(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateUserDto: UpdateUserDto,
   ): Promise<User | undefined> {
     return this.userService.updateUser(Number(id), updateUserDto);

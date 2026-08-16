@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { UserLogger } from './user.logger';
 
 export interface User {
@@ -27,12 +27,22 @@ export class UserService {
   }
 
   getUserById(id: number): Promise<User | undefined> {
-    return Promise.resolve(this.users.find((user) => user.id === id));
+    this.userLogger.log(`Fetching user with id: ${id}`);
+    const user = this.users.find((user) => user.id === id);
+    if (!user) {
+      throw new NotFoundException(`User with id ${id} not found`);
+    }
+    return Promise.resolve(user);
   }
 
-  createUser(user: User): Promise<User> {
-    this.users.push(user);
-    return Promise.resolve(user);
+  createUser(user: Partial<User>): Promise<User> {
+    const newUser: User = {
+      id: this.users.length + 1,
+      name: user.name ?? '',
+      email: user.email ?? '',
+    };
+    this.users.push(newUser);
+    return Promise.resolve(newUser);
   }
 
   updateUser(
