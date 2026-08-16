@@ -1,0 +1,43 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+
+import { CreateUserDto } from './dto/create-user-dto';
+import { UpdateUserDto } from './dto/update-user-dto';
+import { User, UserService } from './user.service';
+
+@Controller('user')
+export class UserController {
+  constructor(private readonly userService: UserService) {}
+  @Get()
+  getUsers(@Query('name') name: string): Promise<User[]> {
+    return this.userService.getUsers(name);
+  }
+  @Get(':id')
+  getUserById(@Param('id') id: string): Promise<User | undefined> {
+    return this.userService.getUserById(Number(id));
+  }
+  @Post()
+  createUser(@Body() createUserDto: CreateUserDto): Promise<User> {
+    const newUser: User = {
+      id: createUserDto.id,
+      name: createUserDto.name,
+      email: createUserDto.email,
+    };
+    return this.userService.createUser(newUser);
+  }
+
+  @Patch(':id')
+  updateUser(
+    @Param('id') id: string,
+    @Body() updateUserDto: UpdateUserDto,
+  ): Promise<User | undefined> {
+    return this.userService.updateUser(Number(id), updateUserDto);
+  }
+}
