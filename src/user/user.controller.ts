@@ -7,11 +7,13 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 
 import { CreateUserDto } from './dto/create-user-dto';
 import { UpdateUserDto } from './dto/update-user-dto';
 import { User, UserService } from './user.service';
+import { RolesGuard } from 'src/guards/roles.guard';
 
 @Controller('user')
 export class UserController {
@@ -25,6 +27,7 @@ export class UserController {
     return this.userService.getUserById(Number(id));
   }
   @Post()
+  @UseGuards(RolesGuard)
   createUser(@Body() createUserDto: CreateUserDto): Promise<User> {
     const newUser: Partial<User> = {
       name: createUserDto.name,
